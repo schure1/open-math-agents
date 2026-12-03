@@ -1,7 +1,13 @@
 import Mathlib
 
-/-! # Pocklington certificates
-Reused from the Apache-2.0 open-math-agents proof
+/-!
+# Erdős #1052, repeated-17 branch at m = 317
+
+The certificate data are from the local fixed-core certificate. This file
+checks them with Lean's kernel, including the 381-digit seed primality.
+
+The generic checker in the first namespace is reused from the Open Math Agents
+proof `OeisA38771.conjecture2.R1.H1.R1.H3.lean` (Apache-2.0).
 https://github.com/lefttosolve2/open-math-agents/blob/670a2804450e064ba937a2dec0091ef7dc103ace/proofs/OeisA38771.conjecture2.R1.H1.R1.H3.lean
 -/
 
@@ -296,3 +302,139 @@ theorem bls_of (N R a k s : ℕ) (fs : List (ℕ × ℕ)) (hfs : AllPrime fs)
     exact this
 
 end PfA38771H3
+
+namespace Erdos1052M317
+
+open PfA38771H3
+
+set_option maxRecDepth 20000
+set_option maxHeartbeats 10000000
+
+private theorem prime_2 : Nat.Prime 2 := by norm_num
+private theorem prime_3 : Nat.Prime 3 := by norm_num
+private theorem prime_7 : Nat.Prime 7 := by norm_num
+private theorem prime_11 : Nat.Prime 11 := by norm_num
+private theorem prime_67 : Nat.Prime 67 := by norm_num
+private theorem prime_79 : Nat.Prime 79 := by norm_num
+private theorem prime_389 : Nat.Prime 389 := by norm_num
+private theorem prime_2731 : Nat.Prime 2731 := by norm_num
+private theorem prime_5233 : Nat.Prime 5233 := by norm_num
+private theorem prime_7789 : Nat.Prime 7789 := by norm_num
+private theorem prime_8191 : Nat.Prime 8191 := by norm_num
+private theorem prime_12503 : Nat.Prime 12503 := by norm_num
+
+private theorem prime_1028149 : Nat.Prime 1028149 :=
+  pock_of 1028149 132 2 20
+    [(7789, 1)]
+    ⟨prime_7789, trivial⟩ (by decide +kernel)
+
+private theorem prime_1923169 : Nat.Prime 1923169 :=
+  pock_of 1923169 299 7 21
+    [(2, 5), (3, 1), (67, 1)]
+    ⟨prime_2, prime_3, prime_67, trivial⟩ (by decide +kernel)
+
+private theorem prime_916978591 : Nat.Prime 916978591 :=
+  pock_of 916978591 15930 2 30
+    [(11, 1), (5233, 1)]
+    ⟨prime_11, prime_5233, trivial⟩ (by decide +kernel)
+
+private theorem prime_36558773 : Nat.Prime 36558773 :=
+  pock_of 36558773 2924 2 26
+    [(12503, 1)]
+    ⟨prime_12503, trivial⟩ (by decide +kernel)
+
+private theorem prime_22366891 : Nat.Prime 22366891 :=
+  pock_of 22366891 1170 3 25
+    [(7, 1), (2731, 1)]
+    ⟨prime_7, prime_2731, trivial⟩ (by decide +kernel)
+
+private theorem prime_121369 : Nat.Prime 121369 :=
+  pock_of 121369 312 3 17
+    [(389, 1)]
+    ⟨prime_389, trivial⟩ (by decide +kernel)
+
+private theorem prime_90955997072327 : Nat.Prime 90955997072327 :=
+  pock_of 90955997072327 46 2 47
+    [(1028149, 1), (1923169, 1)]
+    ⟨prime_1028149, prime_1923169, trivial⟩ (by decide +kernel)
+
+private theorem prime_2567116593690176996441 : Nat.Prime 2567116593690176996441 :=
+  pock_of 2567116593690176996441 28223720 2 72
+    [(90955997072327, 1)]
+    ⟨prime_90955997072327, trivial⟩ (by decide +kernel)
+
+private theorem prime_22267324975555118037241283257146989 : Nat.Prime 22267324975555118037241283257146989 :=
+  pock_of 22267324975555118037241283257146989 8674060629068 2 115
+    [(2567116593690176996441, 1)]
+    ⟨prime_2567116593690176996441, trivial⟩ (by decide +kernel)
+
+private theorem prime_267207899706661416446895399085763869 : Nat.Prime 267207899706661416446895399085763869 :=
+  pock_of 267207899706661416446895399085763869 12 2 118
+    [(22267324975555118037241283257146989, 1)]
+    ⟨prime_22267324975555118037241283257146989, trivial⟩ (by decide +kernel)
+
+private theorem prime_3457985087701649672129542329150878771058091627 : Nat.Prime 3457985087701649672129542329150878771058091627 :=
+  pock_of 3457985087701649672129542329150878771058091627 12941178354 2 152
+    [(267207899706661416446895399085763869, 1)]
+    ⟨prime_267207899706661416446895399085763869, trivial⟩ (by decide +kernel)
+
+private theorem prime_463840287723948480420768289862982274834648178479273 : Nat.Prime 463840287723948480420768289862982274834648178479273 :=
+  pock_of 463840287723948480420768289862982274834648178479273 134136 2 169
+    [(3457985087701649672129542329150878771058091627, 1)]
+    ⟨prime_3457985087701649672129542329150878771058091627, trivial⟩ (by decide +kernel)
+
+private theorem prime_471211668918301561515489208246219513333426679953187468148445645729 : Nat.Prime 471211668918301561515489208246219513333426679953187468148445645729 :=
+  pock_of 471211668918301561515489208246219513333426679953187468148445645729 1015892067570336 3 219
+    [(463840287723948480420768289862982274834648178479273, 1)]
+    ⟨prime_463840287723948480420768289862982274834648178479273, trivial⟩ (by decide +kernel)
+
+private theorem prime_381364611866507317969 : Nat.Prime 381364611866507317969 :=
+  pock_of 381364611866507317969 11376 3 69
+    [(916978591, 1), (36558773, 1)]
+    ⟨prime_916978591, prime_36558773, trivial⟩ (by decide +kernel)
+
+private theorem prime_201487636602438195784363 : Nat.Prime 201487636602438195784363 :=
+  pock_of 201487636602438195784363 74222402478 3 78
+    [(22366891, 1), (121369, 1)]
+    ⟨prime_22366891, prime_121369, trivial⟩ (by decide +kernel)
+
+private theorem prime_604462909806215075725313 : Nat.Prime 604462909806215075725313 :=
+  pock_of 604462909806215075725313 549755813888 3 79
+    [(121369, 1), (8191, 1), (79, 1), (7, 1), (2, 1)]
+    ⟨prime_121369, prime_8191, prime_79, prime_7, prime_2, trivial⟩ (by decide +kernel)
+
+/-- The seed forced by the divisor `317` in the repeated-17 branch. -/
+def seed : ℕ := (2 ^ 1268 + 1) / 17
+
+theorem seed_identity : 17 * seed = 2 ^ 1268 + 1 := by decide +kernel
+
+private def seedFactors : List (ℕ × ℕ) := [
+  (381364611866507317969, 1),
+  (201487636602438195784363, 1),
+  (604462909806215075725313, 1),
+  (471211668918301561515489208246219513333426679953187468148445645729, 1)]
+
+private theorem seedFactors_prime : AllPrime seedFactors :=
+  ⟨prime_381364611866507317969, prime_201487636602438195784363,
+    prime_604462909806215075725313,
+    prime_471211668918301561515489208246219513333426679953187468148445645729, trivial⟩
+
+theorem seed_prime : Nat.Prime seed :=
+  bls_of seed ((seed - 1) / fprod seedFactors) 3 1264
+    14550291251234581759326760103746725544354687876440364528492939583843978987345466527326017940481207415303200080084321661728752856453540
+    seedFactors seedFactors_prime (by decide +kernel)
+
+theorem seed_successor_dvd : 1658432609 ∣ seed + 1 := by decide +kernel
+
+theorem successor_divisor_mod_three : 1658432609 % 3 = 2 := by decide +kernel
+
+theorem successor_divisor_coprime : Nat.Coprime 1658432609 (2 * 3 * 5 * 11 * 17) :=
+  by decide +kernel
+
+#print axioms seed_identity
+#print axioms seed_prime
+#print axioms seed_successor_dvd
+#print axioms successor_divisor_mod_three
+#print axioms successor_divisor_coprime
+
+end Erdos1052M317

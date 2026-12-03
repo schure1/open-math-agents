@@ -181,4 +181,3 @@ theorem extra_replay_excludes {n a : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   exact replay_sound cert hlen hl
 
 end Erdos1052Nine
-

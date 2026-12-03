@@ -175,4 +175,3 @@ theorem nine_replay_excludes {n a : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
 #print axioms nine_replay_excludes
 
 end Erdos1052Nine
-

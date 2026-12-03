@@ -38,4 +38,3 @@ theorem actual_binary_range {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
 #print axioms actual_binary_range
 
 end Erdos1052Nine
-

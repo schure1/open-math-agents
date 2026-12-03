@@ -97,4 +97,3 @@ theorem forced_pair_rejects {s : SearchState} {q x y : ℕ} (h : s.Fit [x,y])
   simp [ht] at this
 
 end Erdos1052Nine
-

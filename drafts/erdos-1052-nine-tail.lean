@@ -19,9 +19,9 @@ private theorem component_base_info {n p : ℕ} (hp : p ∈ oddBases n) :
   obtain ⟨hprime, hd, hn⟩ := Nat.mem_primeFactors.mp hp
   exact ⟨hprime, h2, hprime.factorization_pos_of_dvd hn hd⟩
 
-theorem actual_nine_fits {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hc : (oddBases n).card = 9) :
-    ∃ l : List ℕ, l.length = 9 ∧
+theorem actual_fits {n r : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (hc : (oddBases n).card = r) (hr : 2 ≤ r) :
+    ∃ l : List ℕ, l.length = r ∧
       Fits (2^(n.factorization 2)+1) (2^(n.factorization 2+1)) 3 1 l := by
   let w := (oddBases n).val.map (component n)
   let l := w.sort (·≤·)
@@ -70,7 +70,13 @@ theorem actual_nine_fits {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
       simpa only [Multiset.map_coe, Multiset.prod_coe, w, Multiset.map_map,
         Function.comp_def, Nat.add_comm _ 1, Finset.prod_map_val] using h
     rw [hprod, hincr]
-    exact (actual_balance hn hc).2
+    exact (actual_balance_of_two hn (by omega)).2
+
+theorem actual_nine_fits {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (hc : (oddBases n).card = 9) :
+    ∃ l : List ℕ, l.length = 9 ∧
+      Fits (2^(n.factorization 2)+1) (2^(n.factorization 2+1)) 3 1 l :=
+  actual_fits hn hc (by decide)
 
 theorem Fits.odd_of_mem {A B start used x : ℕ} {l : List ℕ}
     (h : Fits A B start used l) (hx : x ∈ l) : Odd x := by

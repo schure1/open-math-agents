@@ -29,8 +29,8 @@ theorem oddBases_card_le_succ_binary {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect 
   simpa [Nat.factorization_mul (by decide : 2 ≠ 0) h0, Nat.Prime.factorization_self,
     Nat.prime_two, add_comm] using h
 
-theorem actual_balance {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (hcard : (oddBases n).card = 9) :
+theorem actual_balance_of_two {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (hcard : 2 ≤ (oddBases n).card) :
     n = 2 ^ n.factorization 2 * ∏ p ∈ oddBases n, component n p ∧
     (2 ^ n.factorization 2 + 1) * (∏ p ∈ oddBases n, (1 + component n p)) =
         2 ^ (n.factorization 2 + 1) * ∏ p ∈ oddBases n, component n p := by
@@ -49,6 +49,13 @@ theorem actual_balance {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
        _ = _ := by conv_lhs => rw [← hprod]
                    simp only [component, oddBases, pow_succ]
                    ac_rfl
+
+theorem actual_balance {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
+    (hcard : (oddBases n).card = 9) :
+    n = 2 ^ n.factorization 2 * ∏ p ∈ oddBases n, component n p ∧
+    (2 ^ n.factorization 2 + 1) * (∏ p ∈ oddBases n, (1 + component n p)) =
+        2 ^ (n.factorization 2 + 1) * ∏ p ∈ oddBases n, component n p :=
+  actual_balance_of_two hn (by omega)
 
 theorem seed_dvd_odd_product {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hcard : (oddBases n).card = 9) :

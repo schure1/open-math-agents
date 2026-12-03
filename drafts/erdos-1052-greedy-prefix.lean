@@ -104,41 +104,99 @@ private theorem bound_of_ratio {D P G z : ℚ} (hD : 0 < D) (hP : 0 < P)
   have hm := mul_le_mul_of_nonneg_left hq (show 0 ≤ z+1 by positivity)
   nlinarith [congrArg (fun v : ℚ => v*G) hbal]
 
-set_option maxRecDepth 4096 in
-set_option exponentiation.threshold 1024 in
-theorem nine_list_binary_le {a : ℕ} (l : List ℕ) (horder : l.Pairwise (· ≤ ·))
-    (hpos : ∀ x ∈ l, 0 < x) (hlen : l.length = 9)
-    (hbal : (2^a+1)*(l.map (·+1)).prod = 2^(a+1)*l.prod) :
-    a ≤ 511 := by
+private theorem double_greedy (k g : ℕ) :
+    2 * greedyDen k g = (2*g)^(2^k) := by
+  induction k generalizing g with
+  | zero => simp [greedyDen]
+  | succ k ih =>
+    rw [greedyDen, ih, show 2*(2*g*g) = (2*g)^2 by ring, ← pow_mul,
+      Nat.pow_succ, Nat.mul_comm 2 (2^k)]
+
+theorem whole_component_cap {y : ℕ} (l : List ℕ) (horder : l.Pairwise (· ≤ ·))
+    (hpos : ∀ x ∈ l, 0 < x)
+    (hbal : (y+1)*(l.map (·+1)).prod = y*2*l.prod) : y+1 ≤ 2^(2^l.length) := by
   let P := (l.map (·+1)).prod
   let D := l.prod
   have hD : 0 < D := List.prod_pos hpos
   have hP : 0 < P := lt_of_lt_of_le hD (denom_le l)
-  change (2^a+1)*P = 2^(a+1)*D at hbal
-  rw [pow_succ] at hbal
-  have hz : 0 < 2^a := by positivity
+  change (y+1)*P = y*2*D at hbal
   have hb : P < 2*D := by
     by_contra! h
-    have := Nat.mul_le_mul_left (2^a) h
+    have := Nat.mul_le_mul_left y h
     nlinarith
   have hh := process l 1 1 1 0 (by decide) (by decide) (by decide) (by norm_num [ratio])
     (by norm_num [ratio]) horder (by simp) hpos (by simpa [P,D] using hb)
-  rw [hlen] at hh
-  have hg : greedyDen 9 1 = 2^511 := by decide
-  rw [hg] at hh
   simp only [one_mul] at hh
-  change 1 ≤ ratio D P (2^511) at hh
+  change 1 ≤ ratio D P (greedyDen l.length 1) at hh
   unfold ratio at hh
-  have hbalQ : ((2:ℚ)^a+1)*P = 2^a*2*D := by exact_mod_cast hbal
-  push_cast at hh
+  have hbalQ : ((y:ℚ)+1)*P = y*2*D := by exact_mod_cast hbal
+  have hg := double_greedy l.length 1
+  rw [Nat.mul_one] at hg
+  have hG0 : 0 < greedyDen l.length 1 := by
+    have : 0 < (2:ℕ)^(2^l.length) := by positivity
+    omega
+  have HG : (0:ℚ) < greedyDen l.length 1 := by exact_mod_cast hG0
   have Hp : (0:ℚ) < P := by exact_mod_cast hP
   have Hd : (0:ℚ) < D := by exact_mod_cast hD
-  have ha : (2:ℚ)^a + 1 ≤ 2*(2:ℚ)^511 := by
-    exact bound_of_ratio Hd Hp (by positivity) (by positivity) hh hbalQ
-  have hhpow : (2:ℚ)^a < 2^(512:ℕ) := by
-    rw [show 512 = 511 + 1 by rfl, pow_succ]
-    exact (lt_of_lt_of_le (lt_add_one _) ha).trans_eq (mul_comm ..)
-  have := (pow_lt_pow_iff_right₀ (show (1:ℚ)<2 by norm_num)).mp hhpow
+  have ha : (y:ℚ) + 1 ≤ 2*(greedyDen l.length 1:ℚ) :=
+    bound_of_ratio Hd Hp HG (by positivity) hh hbalQ
+  have hgQ : 2*(greedyDen l.length 1:ℚ) = (2:ℚ)^(2^l.length) := by exact_mod_cast hg
+  exact_mod_cast ha.trans_eq hgQ
+
+theorem list_binary_lt {a : ℕ} (l : List ℕ) (horder : l.Pairwise (· ≤ ·))
+    (hpos : ∀ x ∈ l, 0 < x)
+    (hbal : (2^a+1)*(l.map (·+1)).prod = 2^(a+1)*l.prod) : a < 2^l.length := by
+  rw [pow_succ] at hbal
+  have h := whole_component_cap l horder hpos hbal
+  exact (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp (by omega : 2^a < 2^(2^l.length))
+
+theorem nine_list_binary_le {a : ℕ} (l : List ℕ) (horder : l.Pairwise (· ≤ ·))
+    (hpos : ∀ x ∈ l, 0 < x) (hlen : l.length = 9)
+    (hbal : (2^a+1)*(l.map (·+1)).prod = 2^(a+1)*l.prod) : a ≤ 511 := by
+  have hh := list_binary_lt l horder hpos hbal
+  rw [hlen] at hh
   omega
+
+/-- Delete an arbitrary component, then bound it using the sorted remainder. -/
+theorem residual_component_cap {A B y : ℕ} (l : List ℕ) (hA : 0<A) (hAB : A<B)
+    (horder : l.Pairwise (·≤·)) (hpos : ∀ x∈l, 0<x)
+    (hbal : A*(y+1)*(l.map (·+1)).prod = B*y*l.prod) :
+    y+1 ≤ (2*B)^(2^l.length) := by
+  let P := (l.map (·+1)).prod
+  let D := l.prod
+  have hB : 0<B := by omega
+  have hD : 0<D := List.prod_pos hpos
+  have hP : 0<P := hD.trans_le (denom_le l)
+  change A*(y+1)*P = B*y*D at hbal
+  have hbelow : (2*A)*P < 2*(B*D) := by
+    by_contra! hh
+    have hab : B*D ≤ A*P := by nlinarith only [hh]
+    have hh' := Nat.mul_le_mul_left y hab
+    nlinarith [Nat.mul_pos hA hP]
+  have hratio : 1 ≤ ratio B (2*A) B := by
+    unfold ratio
+    push_cast
+    have hBq : 0<(B:ℚ) := by exact_mod_cast hB
+    have hAq : 0<(A:ℚ) := by exact_mod_cast hA
+    have hgap : (A:ℚ)+1 ≤ B := by exact_mod_cast hAB
+    apply (one_le_div (by positivity)).mpr
+    nlinarith [mul_nonneg (show (0:ℚ)≤B-A-1 by linarith) hBq.le]
+  have hi : (B:ℚ)/B ≤ (ratio B (2*A) B)^(0+1) := by
+    rw [div_self (by exact_mod_cast hB.ne'), pow_one]
+    exact hratio
+  have hr := process l B (2*A) B 0 hB (by positivity) hB hratio hi horder
+    (fun _ _ => by omega) hpos hbelow
+  have hg : 0<greedyDen l.length B := by
+    have h := double_greedy l.length B
+    have hpow : 0<(2*B)^(2^l.length) := by positivity
+    omega
+  have heq : (y+1)*((2*A)*P) = y*2*(B*D) := by
+    nlinarith [congrArg (fun z : ℕ => z*2) hbal]
+  have cap : (y:ℚ)+1 ≤ 2*(greedyDen l.length B:ℚ) :=
+    bound_of_ratio (D := (↑(B*D:ℕ):ℚ)) (P := (↑((2*A)*P:ℕ):ℚ))
+      (by exact_mod_cast Nat.mul_pos hB hD) (by positivity) (by exact_mod_cast hg)
+      (by positivity) hr (by exact_mod_cast heq)
+  have capN : y+1 ≤ 2*greedyDen l.length B := by exact_mod_cast cap
+  exact capN.trans_eq (double_greedy l.length B)
 
 end Erdos1052Bound
